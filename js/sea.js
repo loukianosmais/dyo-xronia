@@ -184,6 +184,60 @@
     }
   };
 
+  // --------------- Αρχή του 2.3: το καΐκι μπαίνει στο λιμάνι και δένει ------
+  G.startIntro = function () {
+    const boat = this.world.decor.find(d => d.t === 'kaiki');
+    if (!boat) return;
+    const sp = { x: this.p.x, y: this.p.y };
+    this.intro = { t: 0, boat, dockX: boat.x, sp, hopped: false };
+    boat.x = boat.x - 430;
+    this.state = 'intro'; this.inputLock = 99;
+    this.placeOnDeck();
+    this.snapCamera();
+  };
+  G.placeOnDeck = function () {
+    const I = this.intro, p = this.p;
+    p.x = I.boat.x + 22 - p.w / 2; p.y = this.def.basin.y - 15 - p.h; p.vx = 0; p.vy = 0; p.onGround = true; p.facing = 1;
+  };
+  G.stepIntro = function (dt) {
+    const I = this.intro, p = this.p;
+    I.t += dt; p.animT += dt;
+    if (I.t < 2.8) {
+      const u = Math.min(1, I.t / 2.8), e = 1 - Math.pow(1 - u, 3);
+      I.boat.x = I.dockX - 430 * (1 - e);
+      I.boat.sink = 2 + Math.round(Math.sin(I.t * 3) * 1.5);
+      this.placeOnDeck();
+      if (u < 0.9 && Math.random() < 0.6) this.particles.push({ x: I.boat.x - 58 + Math.random() * 6, y: this.def.basin.y - 2 + Math.random() * 4, vx: -30 - Math.random() * 30, vy: -10 - Math.random() * 20, g: 60, t: 0, life: 0.7, s: 2, c: Math.random() < 0.5 ? '#ffffff' : '#bfe6fa' });
+    } else if (I.t < 3.2) {
+      I.boat.sink = 2 + Math.round(Math.sin(I.t * 3) * 1);
+      this.placeOnDeck();
+    } else if (I.t < 3.75) {                 // πηδάει στον μώλο
+      if (!I.hopped) { I.hopped = true; GameAudio.sfx('jump'); I.from = { x: p.x, y: p.y }; }
+      const u = (I.t - 3.2) / 0.55;
+      p.x = I.from.x + (I.sp.x - I.from.x) * u;
+      p.y = I.from.y + (I.sp.y - I.from.y) * u - Math.sin(Math.PI * u) * 46;
+      p.onGround = false; p.vy = u < 0.5 ? -200 : 200;
+    } else {
+      p.x = I.sp.x; p.y = I.sp.y; p.vy = 0; p.onGround = true;
+      I.boat.x = I.dockX;
+      this.intro = null; this.state = 'play'; this.inputLock = 0.15;
+      GameAudio.sfx('land');
+    }
+  };
+  G.drawBasin = function (ctx, camX) {
+    const B = this.def.basin, T = CFG.TILE, yOff = this.yOff;
+    const x0 = Math.round(B.c0 * T - camX), x1 = Math.round((B.c1 + 1) * T - camX), y0 = Math.round(B.y + yOff);
+    if (x1 < 0) return;
+    ctx.fillStyle = '#2a7fc0'; ctx.fillRect(x0, y0, x1 - x0, this.viewH - y0);
+    ctx.fillStyle = '#1d64a4'; ctx.fillRect(x0, y0 + 24, x1 - x0, this.viewH - y0 - 24);
+    for (let x = Math.max(0, x0); x < x1; x += 2) {
+      const wx = x + camX, h = Math.round(Math.sin(wx * 0.07 + this.time * 2.2) * 1.2);
+      ctx.fillStyle = '#e8f8ff'; ctx.fillRect(x, y0 - 1 + h, 2, 2);
+      ctx.fillStyle = '#6fb8e8'; ctx.fillRect(x, y0 + 1 + h, 2, 2);
+    }
+    for (let i = 0; i < 10; i++) { const gx = x0 + Math.round(U.hash(i, 1, 9) * (x1 - x0)), gy = y0 + 8 + Math.round(U.hash(i, 2, 9) * 50); if (Math.sin(this.time * 1.5 + i) > 0.2) { ctx.fillStyle = 'rgba(220,245,255,0.6)'; ctx.fillRect(gx, gy, 4, 1); } }
+  };
+
   // ------------------------------------ Μήνυμα σε μπουκάλι (σημείωμα) ------
   G.openNote = function (id) {
     const it = CFG.ITEMS[id];

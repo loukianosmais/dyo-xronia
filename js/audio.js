@@ -400,7 +400,7 @@
       [32, 70, 2], [34, 74, 1], [35, 72, 1], [36, 70, 2], [38, 69, 2], [40, 67, 4], [46, 69, 1], [47, 70, 1],
       [48, 73, 2], [50, 74, 2], [52, 77, 2], [54, 76, 1], [55, 74, 1], [56, 73, 2], [58, 69, 2], [60, 74, 4]]
   };
-  function pluck(f, t, dur, gain, d) {
+  function pluckG(f, t, dur, gain, d) {
     tone({ type: 'sawtooth', f0: f, dur, gain: gain * 0.5, attack: 0.003, release: 0.06, lp: 2600, t, dest: d });
     tone({ type: 'triangle', f0: f, dur: dur * 1.2, gain, attack: 0.003, release: 0.12, t, dest: d });
   }
@@ -410,7 +410,7 @@
     // μπάσο
     if (s === 0 || s === 4) tone({ type: 'sine', f0: hz(tr.bass[bar] + (s === 4 ? 7 : 0)), dur: sd * 3, gain: 0.15, attack: 0.01, release: 0.2, t, dest: d });
     // συγχορδία (στακάτο) στα off-beats
-    if (s === 2 || s === 6 || (s === 3 && bar % 2)) tr.ch[bar].forEach((m, i) => pluck(hz(m - 12), t + i * 0.012, sd * 1.2, 0.04, d));
+    if (s === 2 || s === 6 || (s === 3 && bar % 2)) tr.ch[bar].forEach((m, i) => pluckG(hz(m - 12), t + i * 0.012, sd * 1.2, 0.04, d));
     // ρυθμός (ντέφι / νταούλι)
     if (!under) {
       if (s === 0 || s === 3 || s === 4) tone({ type: 'sine', f0: s === 3 ? 120 : 95, f1: 50, dur: 0.1, gain: 0.11, t, dest: d });
@@ -420,10 +420,42 @@
     const ms = step % 64;
     for (const [ss, m, dur] of tr.mel) if (ss === ms) {
       const n = Math.max(1, Math.round(dur * 2));
-      for (let k = 0; k < n; k++) pluck(hz(m), t + k * (sd * dur / n), sd * dur / n * 1.5, 0.07, d);
+      for (let k = 0; k < n; k++) pluckG(hz(m), t + k * (sd * dur / n), sd * dur / n * 1.5, 0.07, d);
     }
   }
+  // Κρήτη: λύρα (δοξαριά με βιμπράτο) + λαούτο, ρυθμός συρτού, δρόμος με χρωματικό διάστημα (ουσάκ/χιτζάζ)
+  TRACKS.crete = {
+    crete: true, bpm: 104,
+    bass: [50, 50, 48, 50, 46, 46, 45, 50],
+    ch: [[62, 66, 69], [62, 66, 69], [60, 63, 67], [62, 66, 69], [58, 62, 65], [58, 62, 65], [57, 61, 64], [62, 66, 69]],
+    mel: [[0, 74, 3], [3, 75, 1], [4, 78, 2], [6, 76, 1], [7, 75, 1], [8, 74, 4], [12, 72, 2], [14, 74, 2],
+      [16, 75, 2], [18, 74, 1], [19, 72, 1], [20, 70, 2], [22, 69, 2], [24, 70, 4], [28, 69, 4],
+      [32, 74, 2], [34, 78, 2], [36, 79, 2], [38, 78, 1], [39, 76, 1], [40, 75, 4], [44, 74, 4],
+      [48, 72, 2], [50, 70, 2], [52, 69, 2], [54, 70, 1], [55, 72, 1], [56, 74, 6], [62, 66, 2]]
+  };
+  function bowed(f, t, dur, gain, d) {
+    // λύρα: πριονωτή με αργή επίθεση, βιμπράτο και φίλτρο
+    const o = A.ctx.createOscillator(), g = A.ctx.createGain(), lp = A.ctx.createBiquadFilter(), vib = A.ctx.createOscillator(), vg = A.ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t);
+    vib.frequency.value = 5.6; vg.gain.value = f * 0.012; vib.connect(vg); vg.connect(o.frequency);
+    lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.06); g.gain.setValueAtTime(gain, t + Math.max(0.07, dur - 0.08)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(d);
+    o.start(t); vib.start(t); o.stop(t + dur + 0.02); vib.stop(t + dur + 0.02);
+  }
+  function scheduleCrete(tr, step, t) {
+    const sd = 60 / tr.bpm / 2, d = A.musicGain;
+    const bar = Math.floor(step / 8) % tr.bass.length, s = step % 8;
+    if (s === 0 || s === 3 || s === 6) tone({ type: 'sine', f0: hz(tr.bass[bar] - 12 + (s === 3 ? 7 : 0)), dur: sd * 2.5, gain: 0.14, attack: 0.01, release: 0.2, t, dest: d });
+    // λαούτο: πενιές στα off-beats
+    if (s === 1 || s === 2 || s === 4 || s === 5 || s === 7) tr.ch[bar].forEach((m, i) => pluckG(hz(m - 12), t + i * 0.01, sd * 0.9, s % 3 === 1 ? 0.035 : 0.025, d));
+    if (s === 0 || s === 3 || s === 6) tone({ type: 'sine', f0: 110, f1: 55, dur: 0.09, gain: 0.09, t, dest: d });
+    if (s === 2 || s === 5) noise({ freq: 4800, ftype: 'highpass', dur: 0.04, gain: 0.018, t, dest: d });
+    const ms = step % 64;
+    for (const [ss, m, dur] of tr.mel) if (ss === ms) bowed(hz(m), t, sd * dur * 0.98, 0.05, d);
+  }
   function scheduleStep(tr, step, t) {
+    if (tr.crete) return scheduleCrete(tr, step, t);
     if (tr.aegean) return scheduleAegean(tr, step, t);
     if (tr.spooky) return scheduleSpooky(tr, step, t);
     if (tr.tense) return scheduleTense(tr, step, t);

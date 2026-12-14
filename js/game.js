@@ -1,5 +1,5 @@
 /* ==========================================================================
-   game.js — Η μηχανή: κύκλος παιχνιδιού, κάμερα, ζωές, checkpoints,
+   game.js — Η μηχανή: κύκλος παιχνιδιού, οπτική γωνία, ζωές, checkpoints,
    ζωγραφική, HUD. Δεν περιέχει δεδομένα χαρτών (αυτά είναι στο levels/).
    ========================================================================== */
 (function () {
@@ -61,7 +61,7 @@
       this.save = save || this.save || { found: {} };
       this.sk = (def.sensei && def.sensei.key) || 'sensei';
       if (!this.save[this.sk]) this.save[this.sk] = { solved: false, wrong: [] };
-      this.def = def; this.id = id;
+      this.def = def; this.id = id; this.introSeen = false;
       this.world = new World(def, { found: this.save.found, senseiSolved: this.save[this.sk].solved });
       this.prerenderTerrain();
       this.bd = Backdrop.build(def.theme, this.viewW, this.viewH);
@@ -73,12 +73,12 @@
     restart(first) {
       if (this.room && this.mainSnap) this.restoreMain();
       this.pr = null; this.xf = null; this.portalArmed = true;
-      this.sail = null; { const kb = this.world.decor.find(d => d.t === 'kaiki'); if (kb) { kb.x = this.world.exit.x; kb.sink = 2; } }
+      this.sail = null; { const kb = this.def.exitGate === 'kaiki' && this.world.decor.find(d => d.t === 'kaiki'); if (kb) { kb.x = this.world.exit.x; kb.sink = 2; } }
       this.sea = null; this._seaGrad = null; if (GameAudio.setUnder) GameAudio.setUnder(false);
       const w = this.world;
       w.reset();
       this.initSensei();
-      this.swords = new Swords(this.def.swords, null, this.def.projectile, this.def.balls); this.swords.reset(0);
+      this.swords = new Swords(this.def.swords, null, this.def.projectile, this.def.balls, this.def.gulls); this.swords.reset(0);
       this.lives = CFG.LIVES; this.lifeBank = 0;
       this.heartsGot = 0;
       this.p = w.newPlayer();
@@ -93,6 +93,7 @@
       this.startFade(-1, first ? 1.2 : 0.7);
       this.hooks.hideMessage && this.hooks.hideMessage();
       if (window.Input) Input.clear();
+      if (first && this.def.intro === 'kaiki' && !this.introSeen && this.startIntro) { this.introSeen = true; this.startIntro(); }
     }
 
     initSensei() {
@@ -130,6 +131,11 @@
             const nb = { u: w.renderSolid(tx, ty - 1), d: w.renderSolid(tx, ty + 1), l: w.renderSolid(tx - 1, ty), r: w.renderSolid(tx + 1, ty) };
             let depth = 0;
             for (let k = ty - 1; k >= 0 && w.renderSolid(tx, k) && depth < 3; k--) depth++;
+            if (this.def.terrain === 'crete') {
+              const ch = w.grid[Math.min(ty, w.H - 1)][tx];
+              x.drawImage(Sprites.terrainCrete(tx, ty, nb, depth, ch, this.cycStyle(tx)), (tx - s * SW) * T, ty * T);
+              continue;
+            }
             if (this.def.terrain === 'cyc') {
               const ch = w.grid[Math.min(ty, w.H - 1)][tx];
               x.drawImage(Sprites.terrainCyc(tx, ty, nb, depth, ch, ch === 'm' ? 'pier' : this.cycStyle(tx)), (tx - s * SW) * T, ty * T);
@@ -173,7 +179,7 @@
       this.time += dt;
       this.acc += dt;
       while (this.acc >= STEP) { this.simStep(STEP); this.acc -= STEP; }
-      // κάμερα (ανά frame)
+      // οπτική γωνία (ανά frame)
       if (this.state !== 'dying' && this.state !== 'gameover') {
         const t = this.targetCam();
         this.camX += (t - this.camX) * Math.min(1, dt * (this.camSpeed || 6.5));
@@ -209,6 +215,7 @@
         case 'event': this.ev.update(dt); break;
         case 'prompt': this.stepPrompt(dt); break;
         case 'note': this.stepNote(dt); break;
+        case 'intro': this.stepIntro(dt); break;
         case 'xfade': this.stepXfade(dt); break;
       }
     }
@@ -371,7 +378,7 @@
       if (this.shake > 0) { shx = Math.round((Math.random() - 0.5) * 5); shy = Math.round((Math.random() - 0.5) * 5); }
       ctx.save();
       ctx.translate(shx, shy);
-      // ζουμ κάμερας (event του sensei): ακέραιο μέγεθος στο τέλος ώστε να μένουν καθαρά τα pixels
+      // ζουμ οπτικής γωνίας (event του sensei): ακέραιο μέγεθος στο τέλος ώστε να μένουν καθαρά τα pixels
       const zk = this.ev.zoom;
       if (zk > 0.001 && this.sen) {
         const e = zk * zk * (3 - 2 * zk), z = 1 + e;
@@ -420,6 +427,7 @@
       }
       if (this.cats) this.cats.draw(ctx, camX, yOff, this.time);
       if (w.water) this.drawSea(ctx, camX);
+      if (this.def.basin) this.drawBasin(ctx, camX);
       if (this.drawHazards) this.drawHazards(ctx, camX);
       // κινούμενες πλατφόρμες
       for (const pl of w.platforms) {
@@ -451,7 +459,7 @@
       this.drawPanels(ctx, camX);
       // εφέ event (αύρα, κύμα, ίχνος)
       this.ev.drawWorld(ctx, camX, yOff);
-      if (this.swords) { this.swords.draw(ctx, camX, yOff); this.swords.drawBalls(ctx, camX, yOff, this.time); }
+      if (this.swords) { this.swords.draw(ctx, camX, yOff); this.swords.drawBalls(ctx, camX, yOff, this.time); this.swords.drawGulls(ctx, camX, yOff, this.time); }
       // παίκτρια
       if (this.ev.phase === 'fling') this.ev.drawFlingStar(ctx, camX, yOff);
       else this.drawPlayer(ctx, camX);
@@ -474,7 +482,7 @@
       ctx.restore();
 
       if (this.def.theme === 'day') this.drawPetals(ctx);
-      if (this.swords) this.swords.drawMarkers(ctx, this.yOff, vw, this.time);
+      if (this.swords) this.swords.drawMarkers(ctx, this.yOff, vw, this.time, this.camX);
       this.drawHUD(ctx);
       this.ev.draw(ctx);
       if (this.state === 'prompt' && this.drawPrompt) this.drawPrompt(ctx);

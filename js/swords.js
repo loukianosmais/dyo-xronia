@@ -15,20 +15,27 @@
     katana: { len: 54, hh: 3, speed: 330, lanes: { low: 6.65, mid: 6.22, high: 5.5 }, spr: () => Sprites.katanaSpr },
     exam: { len: 30, hh: 6, speed: 300, lanes: { low: 6.7, mid: 6.1, high: 5.5 }, spr: () => Sprites.examSpr },
     // καρχαρίας (2.2): τυχαία λωρίδα· aim = πιθανότητα να "σημαδέψει" τη λωρίδα της παίκτριας
+    // μπάλα κανονιού από τη Φορτέτσα (2.3): λωρίδες δίνονται ανά βολή (numeric) γιατί το έδαφος αλλάζει ύψος
+    cannon: { len: 18, hh: 8, speed: 300, lanes: { low: 6.62, mid: 6.18, high: 5.5 }, spr: () => Sprites.cannonballSpr, smoke: true },
     shark: { len: 60, hh: 7, speed: 430, aim: 0.75, lanes: { a: 4.05, b: 4.95, c: 5.85, d: 6.75, e: 7.65, f: 8.5 }, spr: () => Sprites.sharkSpr, bubbles: true }
   };   // χαμηλά (πήδα) / μέση (πήδα ή σκύψε) / ψηλά (στάσου όρθια)
 
   // Χάρτινη μπάλα: κυλά/αναπηδά στο πάτωμα προς τα αριστερά (παίζει μόνο στο 2.1)
   const BALL = { r: 9, speed: 185, period: 0.64, height: 66 };
 
+  // Γλάρος (2.3): βουτιά σε σχήμα U προς το σημείο όπου ήταν η Αγγελική (με μικρή πρόβλεψη)
+  const GULL = { r: 10, dur: 1.35, span: 230, lead: 0.55 };
+
   class Swords {
     // list: [{c, lanes:['low','mid','high'], jit}] — σε ΚΑΘΕ ξεκίνημα/respawn το ύψος
     // (και λίγο η θέση σκανδάλης) επιλέγονται ΤΥΧΑΙΑ, ώστε να μην είναι ποτέ ίδια η σειρά.
-    constructor(list, rand, kind, balls) {
+    constructor(list, rand, kind, balls, gulls) {
       this.K = KINDS[kind] || KINDS.katana;
       this.rand = rand || Math.random;
       this.list = (list || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, lanes: o.lanes || (o.y !== undefined ? [o.y] : Object.keys(this.K.lanes)), c: o.c, y: 0, st: 'idle', t: 0, x: 0, w: false }));
       this.balls = (balls || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, c: o.c, st: 'idle', t: 0, x: 0, ph: 0, w: false }));
+      // gulls: [{c, gy (γραμμή εδάφους εκεί), jit}]
+      this.gulls = (gulls || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, gy: o.gy || 7, c: o.c, st: 'idle', t: 0, tx: 0, w: false }));
       this.pad = 0;   // επιπλέον περιθώριο hitbox (μόνο για τον αυτόματο έλεγχο)
     }
     // fromX: από πού ξεκινά η παίκτρια. Σπαθιά πριν από αυτό το σημείο θεωρούνται "ξοδεμένα".
@@ -44,6 +51,7 @@
         const a = this.list[i - 1], b = this.list[i];
         if (Math.abs(a.c - b.c) < 4 && Math.abs(a.y - b.y) < 20) b.y = a.y > 6 * T ? a.y - 1.8 * T : a.y + 1.8 * T;
       }
+      for (const g of this.gulls) { g.c = g.c0 + (this.rand() * 2 - 1) * g.jit; g.st = g.c * T >= fromX ? 'idle' : 'done'; g.t = 0; g.w = false; }
       for (const b of this.balls) {
         b.c = b.c0 + (this.rand() * 2 - 1) * b.jit; b.ph = this.rand();
         b.st = b.c * T >= fromX ? 'idle' : 'done'; b.t = 0; b.w = false;
@@ -53,8 +61,12 @@
       const u = (((b.t + b.ph * BALL.period) % BALL.period) + BALL.period) % BALL.period / BALL.period;
       return 7 * T - BALL.r - 4 * BALL.height * u * (1 - u);
     }
-    clear() { for (const s of this.list.concat(this.balls)) if (s.st === 'warn' || s.st === 'fly') s.st = 'done'; }
-    get any() { return this.list.concat(this.balls).some(s => s.st === 'warn' || s.st === 'fly'); }
+    gullPos(g) {   // θέση του γλάρου κατά τη βουτιά (u: 0..1)
+      const u = Math.min(1, g.t / GULL.dur), gy = g.gy * T - 16, top = gy - 230;
+      return { x: g.tx + GULL.span * (1 - 2 * u), y: top + (gy - top) * (1 - Math.pow(2 * u - 1, 2)), u };
+    }
+    clear() { for (const s of this.list.concat(this.balls, this.gulls)) if (s.st === 'warn' || s.st === 'fly') s.st = 'done'; }
+    get any() { return this.list.concat(this.balls, this.gulls).some(s => s.st === 'warn' || s.st === 'fly'); }
 
     // Επιστρέφει true αν χτύπησε την παίκτρια
     update(dt, p, camX, vw, sfx, canHit) {
@@ -90,6 +102,21 @@
           }
         }
       }
+      // γλάροι
+      for (const g of this.gulls) {
+        if (g.st === 'idle') {
+          if (px >= g.c * T) { g.st = 'warn'; g.t = 0; g.tx = px + p.vx * (WARN + GULL.dur / 2) * GULL.lead; if (sfx) sfx('blip'); }
+        } else if (g.st === 'warn') {
+          g.t += dt;
+          if (g.t >= WARN) { g.st = 'fly'; g.t = 0; if (sfx) sfx('whoosh'); }
+        } else if (g.st === 'fly') {
+          g.t += dt;
+          const q = this.gullPos(g), R = GULL.r + this.pad;
+          const nx = Math.max(p.x, Math.min(q.x, p.x + p.w)), ny = Math.max(p.y, Math.min(q.y, p.y + p.h));
+          if (canHit !== false && Math.hypot(q.x - nx, q.y - ny) < R) { g.st = 'done'; hit = true; }
+          else if (q.u >= 1) g.st = 'done';
+        }
+      }
       // χάρτινες μπάλες
       for (const b of this.balls) {
         if (b.st === 'idle') {
@@ -112,13 +139,14 @@
       return hit;
     }
 
-    snapshot() { return { s: this.list.map(s => [s.st, s.t, s.x, s.y]), b: this.balls.map(b => [b.st, b.t, b.x, b.ph]) }; }
+    snapshot() { return { s: this.list.map(s => [s.st, s.t, s.x, s.y]), b: this.balls.map(b => [b.st, b.t, b.x, b.ph]), g: this.gulls.map(g => [g.st, g.t, g.tx]) }; }
     restore(a) {
       this.list.forEach((s, i) => { s.st = a.s[i][0]; s.t = a.s[i][1]; s.x = a.s[i][2]; s.y = a.s[i][3]; });
       this.balls.forEach((b, i) => { b.st = a.b[i][0]; b.t = a.b[i][1]; b.x = a.b[i][2]; b.ph = a.b[i][3]; });
+      this.gulls.forEach((g, i) => { g.st = a.g[i][0]; g.t = a.g[i][1]; g.tx = a.g[i][2]; });
     }
 
-    // Στον κόσμο (μέσα στο zoom/κάμερα)
+    // Στον κόσμο (μέσα στο zoom/οπτική γωνία)
     draw(ctx, camX, yOff) {
       const spr = this.K.spr(), LEN = this.K.len;
       for (const s of this.list) {
@@ -127,6 +155,10 @@
         if (this.K.bubbles) {                 // φυσαλίδες πίσω από τον καρχαρία
           for (let i = 0; i < 6; i++) { const bx = x + LEN + 4 + i * 11, by = y - 4 + ((i * 7 + Math.floor(s.x / 9)) % 9); ctx.fillStyle = i % 2 ? 'rgba(220,245,255,0.75)' : 'rgba(180,225,250,0.55)'; ctx.fillRect(bx, by, 2 + (i % 2), 2 + (i % 2)); }
           ctx.drawImage(spr.c, x, y - spr.ay); continue;
+        }
+        if (this.K.smoke) {                   // καπνός πίσω από τη μπάλα κανονιού
+          for (let i = 0; i < 5; i++) { ctx.fillStyle = `rgba(230,225,215,${0.5 - i * 0.09})`; const r = 3 + i; ctx.fillRect(x + LEN + 2 + i * 9, y - r / 2 + ((i * 5 + Math.floor(s.x / 13)) % 3) - 1, r, r); }
+          ctx.drawImage(spr.c, x - 1, y - spr.ay); continue;
         }
         // ίχνος ταχύτητας
         for (let i = 0; i < 4; i++) {
@@ -137,6 +169,19 @@
         }
         ctx.globalAlpha = 1;
         ctx.drawImage(spr.c, x, y - spr.ay);
+      }
+    }
+
+    drawGulls(ctx, camX, yOff, time) {
+      for (const g of this.gulls) {
+        if (g.st === 'warn') {          // σκιά στο έδαφος εκεί όπου θα βουτήξει
+          const x = Math.round(g.tx - camX), y = Math.round(g.gy * T + yOff) - 2, a = Math.min(1, g.t / WARN);
+          ctx.fillStyle = `rgba(0,0,0,${0.12 + 0.2 * a})`; const w = Math.round(10 + 14 * a);
+          ctx.fillRect(x - w, y, w * 2, 3); ctx.fillRect(x - w + 3, y - 1, w * 2 - 6, 1);
+        } else if (g.st === 'fly') {
+          const q = this.gullPos(g), img = Sprites.gullFrames[Math.floor(time * 9) % 2];
+          ctx.drawImage(img, Math.round(q.x - camX - 17), Math.round(q.y + yOff - 10));
+        }
       }
     }
 
@@ -154,7 +199,17 @@
     }
 
     // Στην οθόνη (HUD): προειδοποιήσεις στη δεξιά άκρη
-    drawMarkers(ctx, yOff, vw, time) {
+    drawMarkers(ctx, yOff, vw, time, camX) {
+      for (const g of this.gulls) {
+        if (g.st !== 'warn') continue;
+        const left = WARN - g.t, blink = Math.floor(g.t * (left < 0.4 ? 18 : 8)) % 2 === 0;
+        if (!blink && left > 0.25) continue;
+        const x = U.clamp(Math.round(g.tx - (camX || 0)), 14, vw - 14), y = 70;
+        ctx.fillStyle = '#2a0a18'; ctx.fillRect(x - 11, y - 9, 22, 18);
+        ctx.fillStyle = '#ff2f5f'; ctx.fillRect(x - 9, y - 7, 18, 14);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 5, 3, 6); ctx.fillRect(x - 1, y + 3, 3, 3);
+        ctx.fillStyle = '#ff2f5f'; ctx.fillRect(x - 3, y + 10, 7, 2); ctx.fillRect(x - 2, y + 12, 5, 2); ctx.fillRect(x - 1, y + 14, 3, 2);
+      }
       const marks = this.list.map(s => ({ s, y: s.y })).concat(this.balls.map(b => ({ s: b, y: 7 * T - BALL.r - 4 })));
       for (const { s, y: yy } of marks) {
         if (s.st !== 'warn') continue;

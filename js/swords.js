@@ -49,7 +49,11 @@
       // ποτέ δύο κοντινοί στην ίδια λωρίδα
       for (let i = 1; i < this.list.length; i++) {
         const a = this.list[i - 1], b = this.list[i];
-        if (Math.abs(a.c - b.c) < 4 && Math.abs(a.y - b.y) < 20) b.y = a.y > 6 * T ? a.y - 1.8 * T : a.y + 1.8 * T;
+        if (Math.abs(a.c - b.c) < 4 && Math.abs(a.y - b.y) < 20) {
+          // διάλεξε άλλη λωρίδα ΑΠΟ ΤΙΣ ΔΙΚΕΣ ΤΟΥ (ποτέ κάτω από το έδαφος)
+          const alt = b.lanes.map(l => (typeof l === 'number' ? l : this.K.lanes[l]) * T).filter(y => Math.abs(y - a.y) >= 20);
+          if (alt.length) b.y = alt[Math.floor(this.rand() * alt.length)];
+        }
       }
       for (const g of this.gulls) { g.c = g.c0 + (this.rand() * 2 - 1) * g.jit; g.st = g.c * T >= fromX ? 'idle' : 'done'; g.t = 0; g.w = false; }
       for (const b of this.balls) {

@@ -80,7 +80,7 @@
       this.initSensei();
       this.swords = new Swords(this.def.swords, null, this.def.projectile, this.def.balls, this.def.gulls); this.swords.reset(0);
       this.swords.onPuff = (x, y) => { if (Math.abs(x - this.camX - this.viewW / 2) < this.viewW) this.burst(x, y, 6, ['#d8d0c0', '#a89c88', '#ffffff']); };
-      this.abd = null;
+      this.abd = null; this.tr = null; this.fall = null;
       this.lives = CFG.LIVES; this.lifeBank = 0;
       this.heartsGot = 0;
       this.p = w.newPlayer();
@@ -219,6 +219,8 @@
         case 'note': this.stepNote(dt); break;
         case 'intro': this.stepIntro(dt); break;
         case 'abduct': this.stepAbduct(dt); break;
+        case 'transfer': this.stepTransfer(dt); break;
+        case 'fall': this.stepFall(dt); break;
         case 'xfade': this.stepXfade(dt); break;
       }
     }
@@ -352,7 +354,7 @@
       if (!cross && this.stateT > 0.9 && this.fadeDir === 0 && this.fade === 0) this.startFade(1, 0.9);
       if (this.stateT > 2.1) {
         this.state = 'done';
-        this.hooks.onComplete && this.hooks.onComplete({ id: this.id, hearts: this.heartsGot, total: this.world.hearts0.length });
+        this.hooks.onComplete && this.hooks.onComplete({ id: this.id, hearts: this.heartsGot, total: this.world.hearts0.length + (this.def.fallHearts || 0) });
       }
     }
 
@@ -375,6 +377,7 @@
     render() {
       const ctx = this.ctx, w = this.world;
       if (!w) return;
+      if ((this.state === 'transfer' || this.state === 'fall') && this.renderSky) return this.renderSky(ctx);
       const vw = this.viewW, vh = this.viewH, yOff = this.yOff;
       const night = this.def.theme === 'night';
       let camX = Math.round(this.camX);
@@ -678,7 +681,7 @@
       }
       if (this.room) { this.drawBanner(ctx); return; }
       // καρδιές συλλογής + special
-      const total = this.world.hearts0.length;
+      const total = this.world.hearts0.length + (this.def.fallHearts || 0);
       const txt = String(this.heartsGot).padStart(2, '0') + '/' + String(total).padStart(2, '0');
       const padR = this.hooks.hudRight ? this.hooks.hudRight() : 8;
       const tw = Font.width(txt, 2);

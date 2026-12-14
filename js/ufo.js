@@ -72,10 +72,7 @@
       A.uy = hoverY - u * u * 420; A.ux = A.x + u * u * 120;
     }
     if (A.t > 4.3 && !A.faded) { A.faded = true; this.startFade(1, 0.8); }
-    if (A.t > 5.3 && !A.done) {
-      A.done = true; this.state = 'done';
-      this.hooks.onComplete && this.hooks.onComplete({ id: this.id, hearts: this.heartsGot, total: this.world.hearts0.length });
-    }
+    if (A.t > 5.3 && !A.done) { A.done = true; this.startTransfer(); }
   };
 
   G.drawAbduct = function (ctx, camX) {

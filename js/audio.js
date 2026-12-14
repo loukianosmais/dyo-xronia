@@ -460,7 +460,18 @@
     const ms = step % 64;
     for (const [ss, m, dur] of tr.mel) if (ss === ms) bowed(hz(m), t, sd * dur * 0.98, 0.05, d);
   }
+  // Ταξίδι με το UFO / ελεύθερη πτώση: απαλά «διαστημικά» αρπίσματα με ηχώ
+  TRACKS.space = { space: true, bpm: 112, prog: [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 66], [52, 55, 59, 62]] };
+  function scheduleSpace(tr, step, t) {
+    const sd = 60 / tr.bpm / 2, d = A.musicGain, ch = tr.prog[Math.floor(step / 16) % tr.prog.length], s = step % 16;
+    const m = ch[[0, 1, 2, 3, 2, 1, 2, 3][s % 8]] + (s >= 8 ? 12 : 0);
+    tone({ type: 'sine', f0: hz(m + 12), dur: sd * 1.6, gain: 0.05, attack: 0.01, release: 0.4, t, dest: d });
+    tone({ type: 'sine', f0: hz(m + 12), dur: sd * 1.2, gain: 0.018, attack: 0.01, release: 0.3, t: t + sd * 3, dest: d });
+    if (s === 0) { tone({ type: 'triangle', f0: hz(ch[0] - 12), dur: sd * 15, gain: 0.07, attack: 0.3, release: 0.6, t, dest: d }); ch.forEach(n => tone({ type: 'sine', f0: hz(n), dur: sd * 15, gain: 0.018, attack: 0.6, release: 0.8, t, dest: d })); }
+    if (s % 4 === 0) noise({ freq: 7000, ftype: 'highpass', dur: 0.03, gain: 0.012, t, dest: d });
+  }
   function scheduleStep(tr, step, t) {
+    if (tr.space) return scheduleSpace(tr, step, t);
     if (tr.crete) return scheduleCrete(tr, step, t);
     if (tr.aegean) return scheduleAegean(tr, step, t);
     if (tr.spooky) return scheduleSpooky(tr, step, t);

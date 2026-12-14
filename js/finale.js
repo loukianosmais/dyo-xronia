@@ -165,7 +165,9 @@
     this.startFade(1, 1.0);
     setTimeout(() => {
       this.state = 'done';
-      this.hooks.onComplete && this.hooks.onComplete({ id: this.id, hearts: this.heartsGot, total: (this.prevTotal || 0) + this.world.hearts0.length + (this.def.fallHearts || 0) });
+      if (this.hooks.save) this.hooks.save();
+      // τέλος: η καρδιά από «I love you» (ίδια με την αρχική οθόνη, χωρίς Start)
+      if (window.showHeartEnd) window.showHeartEnd();
     }, 1100);
   };
 

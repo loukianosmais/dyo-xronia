@@ -61,7 +61,7 @@
       this.save = save || this.save || { found: {} };
       this.sk = (def.sensei && def.sensei.key) || 'sensei';
       if (!this.save[this.sk]) this.save[this.sk] = { solved: false, wrong: [] };
-      this.def = def; this.id = id; this.introSeen = false;
+      this.def = def; this.id = id; this.introSeen = false; this.prevTotal = 0; this.athensBase = null;
       this.world = new World(def, { found: this.save.found, senseiSolved: this.save[this.sk].solved });
       this.prerenderTerrain();
       this.bd = Backdrop.build(def.theme, this.viewW, this.viewH);
@@ -71,6 +71,9 @@
     }
 
     restart(first) {
+      // στο 2.3 η Αθήνα είναι συνέχεια του Ρεθύμνου: game over στην Αθήνα = ξανά από την Ακρόπολη
+      // (κρατά τις καρδιές που μάζεψες πριν την Αθήνα, οι ζωές γεμίζουν)
+      const athens = this.def && this.def.id !== this.id && !this.entering && this.athensBase;
       if (this.room && this.mainSnap) this.restoreMain();
       this.pr = null; this.xf = null; this.portalArmed = true;
       this.sail = null; { const kb = this.def.exitGate === 'kaiki' && this.world.decor.find(d => d.t === 'kaiki'); if (kb) { kb.x = this.world.exit.x; kb.sink = 2; } }
@@ -82,7 +85,7 @@
       this.swords.onPuff = (x, y) => { if (Math.abs(x - this.camX - this.viewW / 2) < this.viewW) this.burst(x, y, 6, ['#d8d0c0', '#a89c88', '#ffffff']); };
       this.abd = null; this.tr = null; this.fall = null;
       this.lives = CFG.LIVES; this.lifeBank = 0;
-      this.heartsGot = 0;
+      this.heartsGot = athens ? this.athensBase.got : 0;
       this.p = w.newPlayer();
       if (this.def.cats) this.cats = new Cats(w, this.def.cats);
       this.particles = []; this.texts = [];
@@ -354,7 +357,7 @@
       if (!cross && this.stateT > 0.9 && this.fadeDir === 0 && this.fade === 0) this.startFade(1, 0.9);
       if (this.stateT > 2.1) {
         this.state = 'done';
-        this.hooks.onComplete && this.hooks.onComplete({ id: this.id, hearts: this.heartsGot, total: this.world.hearts0.length + (this.def.fallHearts || 0) });
+        this.hooks.onComplete && this.hooks.onComplete({ id: this.id, hearts: this.heartsGot, total: (this.prevTotal || 0) + this.world.hearts0.length + (this.def.fallHearts || 0) });
       }
     }
 
@@ -681,7 +684,7 @@
       }
       if (this.room) { this.drawBanner(ctx); return; }
       // καρδιές συλλογής + special
-      const total = this.world.hearts0.length + (this.def.fallHearts || 0);
+      const total = (this.prevTotal || 0) + this.world.hearts0.length + (this.def.fallHearts || 0);
       const txt = String(this.heartsGot).padStart(2, '0') + '/' + String(total).padStart(2, '0');
       const padR = this.hooks.hudRight ? this.hooks.hudRight() : 8;
       const tw = Font.width(txt, 2);
@@ -691,7 +694,7 @@
       ctx.drawImage(hs, x - 33, 9, hs.width * 2 - 2, hs.height * 2 - 2);
       // special items του ημιεπιπέδου
       let sx = x - 33 - 22;
-      const specials = (this.def.specials || []);
+      const specials = (this.def.hudSpecials || this.def.specials || []);
       for (const id of specials) {
         const found = !!this.save.found[id];
         this.drawStar(ctx, sx, 13, found);

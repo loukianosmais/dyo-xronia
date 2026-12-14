@@ -74,6 +74,18 @@
     },
     sunLow: true
   });
+  // Αθήνα (2.3): ηλιοβασίλεμα, ο Λυκαβηττός στο βάθος, πολυκατοικίες και νεοκλασικά
+  THEMES.athens = Object.assign({}, THEMES.crete, {
+    sky: ['#4a5a9a', '#6a6aa8', '#9a78a8', '#d08a8a', '#ec9e74', '#f4bc84', '#f8d6a2'],
+    mist: '#f0c0a0',
+    hills: { fill: '#7a6a8a', rim: '#9a88a8' },
+    tint: { mid: 'rgba(240,170,140,0.36)', near: 'rgba(245,190,150,0.12)' },
+    village: {
+      walls: [['#c8c0b0', '#ece6da'], ['#b8b0a0', '#e0d8c8'], ['#d0b8a0', '#f0dcc4'], ['#a8b0b8', '#d8dee4'], ['#c8a890', '#ecd0b8']],
+      shut: ['#2f6e55', '#6e4627', '#3a5a3a', '#7a7a7a'], dome: ['#7a7e88', '#a8acb6'], base: '#b8a890', minaret: false
+    },
+    noSea: true, sunLow: true
+  });
   B.THEMES = THEMES;
 
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -547,7 +559,7 @@
       nearItems.push({ t, seed: 300 + i, x, o });
     }
     T.near = theme.cyc ? buildVillage(P3, 'near', hC, base, theme) : buildTreeLayer(P3, hC + 40, base, nearItems, theme.tint.near, mistRgb, 0);
-    if (theme.cyc) { T.seaY = T.groundY - 100; T.sea = buildSeaBand(viewW, viewH, T.seaY); }
+    if (theme.cyc && !theme.noSea) { T.seaY = T.groundY - 100; T.sea = buildSeaBand(viewW, viewH, T.seaY); }
     T.P = { hills: P1, mid: P2, near: P3 };
     if (theme.indoor) T.wall = theme.void ? buildVoid(viewW, viewH, T.groundY) : theme.school ? buildClassroom(viewW, viewH, T.groundY) : buildWall(viewW, viewH, T.groundY);
     T.base = base;

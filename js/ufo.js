@@ -33,9 +33,10 @@
     return p.commit();
   }
 
+  Sprites.makeUfo = () => { if (!Sprites.ufoFrames) Sprites.ufoFrames = [0, 1, 2, 3].map(ufoSprite); };
   G.startAbduct = function () {
     const p = this.p;
-    if (!Sprites.ufoFrames) Sprites.ufoFrames = [0, 1, 2, 3].map(ufoSprite);
+    Sprites.makeUfo();
     p.vx = 0; p.vy = 0;
     if (this.swords) this.swords.clear();
     GameAudio.stopMusic && GameAudio.stopMusic();

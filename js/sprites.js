@@ -919,6 +919,7 @@
     if (S.buildCyc) S.buildCyc();
     if (S.buildSea) S.buildSea();
     if (S.buildCrete) S.buildCrete();
+    if (S.buildAthens) S.buildAthens();
   };
 
   S._h = { leafPix, ellMask, trunkPix, blit };

@@ -23,6 +23,15 @@
   // Χάρτινη μπάλα: κυλά/αναπηδά στο πάτωμα προς τα αριστερά (παίζει μόνο στο 2.1)
   const BALL = { r: 9, speed: 185, period: 0.64, height: 66 };
 
+  // Υπο-είδη ανά βλήμα (kind σε κάθε εγγραφή): όλα ΟΡΙΖΟΝΤΙΑ από δεξιά
+  const SUB = {
+    gull: { len: 30, hh: 6, speed: 320, draw: (ctx, x, y, s) => ctx.drawImage(Sprites.gullFrames[Math.floor(s.x / 22) % 2 ? 1 : 0], x - 2, y - 10) },
+    pigeon: { len: 24, hh: 6, speed: 290, draw: (ctx, x, y, s) => ctx.drawImage(Sprites.pigeonFrames[Math.floor(s.x / 18) % 2 ? 1 : 0], x - 2, y - 9) },
+    scooter: { len: 46, hh: 12, speed: 360, draw: (ctx, x, y, s) => {
+      const im = Sprites.scooterSpr; ctx.drawImage(im, x - 4, y - im.height + 14);
+      ctx.fillStyle = 'rgba(200,200,200,0.5)'; for (let i = 0; i < 3; i++) ctx.fillRect(x + 50 + i * 9 + ((Math.floor(s.x / 7) + i) % 3), y + 6 - i, 4 - i, 3 - (i > 1 ? 1 : 0));
+    } }
+  };
   // Γλάρος (2.3): βουτιά σε σχήμα U προς το σημείο όπου ήταν η Αγγελική (με μικρή πρόβλεψη)
   const GULL = { r: 10, dur: 1.35, span: 230, lead: 0.55 };
 
@@ -32,7 +41,7 @@
     constructor(list, rand, kind, balls, gulls) {
       this.K = KINDS[kind] || KINDS.katana;
       this.rand = rand || Math.random;
-      this.list = (list || []).map(o => ({ gull: o.kind === 'gull', c0: o.c, jit: o.jit === undefined ? 1 : o.jit, lanes: o.lanes || (o.y !== undefined ? [o.y] : Object.keys(this.K.lanes)), c: o.c, y: 0, st: 'idle', t: 0, x: 0, w: false }));
+      this.list = (list || []).map(o => ({ sub: SUB[o.kind] || null, c0: o.c, jit: o.jit === undefined ? 1 : o.jit, lanes: o.lanes || (o.y !== undefined ? [o.y] : Object.keys(this.K.lanes)), c: o.c, y: 0, st: 'idle', t: 0, x: 0, w: false }));
       this.balls = (balls || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, c: o.c, st: 'idle', t: 0, x: 0, ph: 0, w: false }));
       // gulls: [{c, gy (γραμμή εδάφους εκεί), jit}]
       this.gulls = (gulls || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, gy: o.gy || 7, c: o.c, st: 'idle', t: 0, tx: 0, w: false }));
@@ -78,7 +87,7 @@
       const px = p.x + p.w / 2;
       for (const s of this.list) {
         // γλάρος (2.3): πετά ΟΡΙΖΟΝΤΙΑ όπως τα υπόλοιπα, με δικό του μέγεθος/ταχύτητα
-        const LEN = s.gull ? 30 : this.K.len, HH = s.gull ? 6 : this.K.hh, SPEED = s.gull ? 320 : this.K.speed;
+        const LEN = s.sub ? s.sub.len : this.K.len, HH = s.sub ? s.sub.hh : this.K.hh, SPEED = s.sub ? s.sub.speed : this.K.speed;
         if (s.st === 'idle') {
           if (px >= s.c * T) {
             s.st = 'warn'; s.t = 0; if (sfx) sfx('blip');
@@ -159,7 +168,7 @@
       for (const s of this.list) {
         if (s.st !== 'fly') continue;
         const x = Math.round(s.x - camX), y = Math.round(s.y + yOff);
-        if (s.gull) { ctx.drawImage(Sprites.gullFrames[Math.floor(s.x / 22) % 2 ? 1 : 0], x - 2, y - 10); continue; }
+        if (s.sub) { s.sub.draw(ctx, x, y, s); continue; }
         if (this.K.bubbles) {                 // φυσαλίδες πίσω από τον καρχαρία
           for (let i = 0; i < 6; i++) { const bx = x + LEN + 4 + i * 11, by = y - 4 + ((i * 7 + Math.floor(s.x / 9)) % 9); ctx.fillStyle = i % 2 ? 'rgba(220,245,255,0.75)' : 'rgba(180,225,250,0.55)'; ctx.fillRect(bx, by, 2 + (i % 2), 2 + (i % 2)); }
           ctx.drawImage(spr.c, x, y - spr.ay); continue;

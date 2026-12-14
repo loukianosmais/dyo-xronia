@@ -84,6 +84,12 @@ window.CFG = {
       sprite: 'vcall',
       desc: 'Ατελείωτες βιντεοκλήσεις'
     },
+    gift_2_3: {
+      name: '???',
+      popup: 'Βρήκες: ???',
+      sprite: 'giftbox',
+      desc: '???'
+    },
     photo_1_2: {
       name: 'Η φωτογραφία μας',
       popup: 'Βρήκες: Μια φωτογραφία σας!',

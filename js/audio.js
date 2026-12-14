@@ -470,7 +470,31 @@
     if (s === 0) { tone({ type: 'triangle', f0: hz(ch[0] - 12), dur: sd * 15, gain: 0.07, attack: 0.3, release: 0.6, t, dest: d }); ch.forEach(n => tone({ type: 'sine', f0: hz(n), dur: sd * 15, gain: 0.018, attack: 0.6, release: 0.8, t, dest: d })); }
     if (s % 4 === 0) noise({ freq: 7000, ftype: 'highpass', dur: 0.03, gain: 0.012, t, dest: d });
   }
+  // Αθήνα: μπουζούκι (πενιές με τρέμολο), ρυθμός χασάπικου, δρόμος χιτζάζ
+  TRACKS.athens = {
+    athens: true, bpm: 124,
+    bass: [50, 50, 55, 50, 48, 48, 50, 50],
+    ch: [[62, 66, 69], [62, 66, 69], [55, 58, 62], [62, 66, 69], [60, 63, 67], [60, 63, 67], [62, 66, 69], [57, 61, 64]],
+    mel: [[0, 74, 2], [2, 75, 1], [3, 78, 1], [4, 79, 2], [6, 78, 1], [7, 75, 1], [8, 74, 4], [12, 72, 2], [14, 70, 2],
+      [16, 69, 2], [18, 70, 1], [19, 72, 1], [20, 74, 2], [22, 75, 2], [24, 74, 6], [30, 69, 2],
+      [32, 74, 1], [33, 75, 1], [34, 78, 2], [36, 81, 2], [38, 79, 1], [39, 78, 1], [40, 75, 4], [44, 74, 2], [46, 72, 2],
+      [48, 70, 2], [50, 69, 2], [52, 67, 2], [54, 69, 1], [55, 70, 1], [56, 74, 6], [62, 69, 2]]
+  };
+  function scheduleAthens(tr, step, t) {
+    const sd = 60 / tr.bpm / 2, d = A.musicGain;
+    const bar = Math.floor(step / 8) % tr.bass.length, s = step % 8;
+    if (s === 0 || s === 4) tone({ type: 'sine', f0: hz(tr.bass[bar] - 12 + (s === 4 ? 7 : 0)), dur: sd * 3, gain: 0.14, attack: 0.01, release: 0.2, t, dest: d });
+    if (s === 2 || s === 6) tr.ch[bar].forEach((m, i) => pluckG(hz(m - 12), t + i * 0.012, sd * 1.1, 0.035, d));
+    if (s === 0 || s === 4) tone({ type: 'sine', f0: 100, f1: 50, dur: 0.1, gain: 0.1, t, dest: d });
+    if (s === 2 || s === 6) noise({ freq: 5000, ftype: 'highpass', dur: 0.04, gain: 0.02, t, dest: d });
+    const ms = step % 64;
+    for (const [ss, m, dur] of tr.mel) if (ss === ms) {
+      const n = Math.max(1, Math.round(dur * 2.5));
+      for (let k = 0; k < n; k++) pluckG(hz(m), t + k * (sd * dur / n), sd * dur / n * 1.4, 0.06, d);
+    }
+  }
   function scheduleStep(tr, step, t) {
+    if (tr.athens) return scheduleAthens(tr, step, t);
     if (tr.space) return scheduleSpace(tr, step, t);
     if (tr.crete) return scheduleCrete(tr, step, t);
     if (tr.aegean) return scheduleAegean(tr, step, t);

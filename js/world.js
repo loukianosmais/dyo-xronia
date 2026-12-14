@@ -30,6 +30,9 @@
   const DECOR_CYC = { a: 'bougainvillea', d: 'door', w: 'window', e: 'pots', t: 'taverna', O: 'olive', J: 'panagia', z: 'lowwall', r: 'laundry', q: 'rail', o: 'post', T: 'tavernaFront', g: 'seaweed', A: 'amphora', x: 'starfish', n: 'shells' };
   // Ρέθυμνο (def.decorSet === 'crete'): l φάρος, b βαρκούλα, h σπίτι με σαχνισί, A καμάρα, F κρήνη, N μιναρές,
   // Q φοίνικας, c κανόνι, g πύλη Φορτέτσας, J τζαμί, t καφενείο, e γλάστρες, a μπουκαμβίλια. W = τείχος (στερεό)
+  // Αθήνα (def.decorSet === 'athens'): J Παρθενώνας, Y αρχαία κολόνα, n νεοκλασικό, k περίπτερο, L φανοστάτης,
+  // t καφενείο, O ελιά, a μπουκαμβίλια, e γλάστρες
+  const DECOR_ATHENS = { J: 'parthenonBig', Y: 'ruin', n: 'neoclassical', k: 'kiosk', L: 'lamp', t: 'cafe', O: 'olive', a: 'bougainvillea', e: 'pots' };
   const DECOR_CRETE = { l: 'lighthouse', b: 'fishboat', h: 'sachnisi', A: 'archway', F: 'fountain', N: 'minaret', Q: 'palm', c: 'cannon', g: 'fortgate', J: 'mosque', t: 'cafe', e: 'pots', a: 'bougainvillea', k: 'kaiki' };
   // Σχολική τάξη (def.decorSet === 'school')
   const DECOR_SCHOOL = { T: 'bookshelf', J: 'globe', W: 'plant', Z: 'bin', V: 'chair', U: 'locker', I: 'skeleton', X: 'schooldoor' };
@@ -63,7 +66,7 @@
       this.grid = lines.map(l => l.split(''));
       this.start = { c: 2, r: CFG.GROUND_ROW - 1 };
       this.hearts0 = []; this.specials0 = []; this.spikes = []; this.checkpoints0 = [];
-      const DSET = def.decorSet === 'cyc' ? DECOR_CYC : def.decorSet === 'crete' ? DECOR_CRETE : null;
+      const DSET = def.decorSet === 'cyc' ? DECOR_CYC : def.decorSet === 'crete' ? DECOR_CRETE : def.decorSet === 'athens' ? DECOR_ATHENS : null;
       // B, m, G, W είναι στερεά ΜΟΝΟ στα 2.2/2.3 (στα παλιά επίπεδα είναι διακοσμητικά: μπαμπού, κορμοί, υδρόγειος, γλάστρα...)
       this.xsolid = !!DSET;
       this.exit = null; this.decor = [];

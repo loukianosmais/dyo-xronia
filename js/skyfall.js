@@ -22,7 +22,7 @@
   G.startTransfer = function () {
     const p = this.p;
     this.state = 'transfer'; this.inputLock = 99;
-    this.tr = { t: 0, faded: false };
+    this.tr = { t: 0, faded: false }; Sprites.makeUfo();
     this.abd = null;
     this.startFade(-1, 0.6);
     GameAudio.playMusic('space');
@@ -101,6 +101,7 @@
   G.startFall = function () {
     const vw = this.viewW, p = this.p;
     if (!Sprites.parthenonSpr) Sprites.parthenonSpr = parthenon();
+    Sprites.makeUfo();
     this.tr = null;
     this.state = 'fall'; this.inputLock = 0;
     // καρδιές: σε «μονοπάτια» και τόξα ώστε να είναι ευχάριστο να τις κυνηγάς
@@ -144,10 +145,7 @@
     } else {
       F.landed += dt;
       if (F.landed > 1.8 && !F.faded) { F.faded = true; this.startFade(1, 0.9); }
-      if (F.landed > 2.9 && !F.done) {
-        F.done = true; this.state = 'done';
-        this.hooks.onComplete && this.hooks.onComplete({ id: this.id, hearts: this.heartsGot, total: this.world.hearts0.length + (this.def.fallHearts || 0) });
-      }
+      if (F.landed > 2.9 && !F.done) { F.done = true; this.enterAthens(); }
     }
     for (const s of F.spark) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.dust ? 200 : 0) * dt; }
     F.spark = F.spark.filter(s => s.t < 0.6);
@@ -218,6 +216,23 @@
       const a = Math.min(1, (4 - F.t) / 1);
       ctx.globalAlpha = a; const s = Font.sprite('ΜΑΖΕΨΕ ΤΙΣ ΚΑΡΔΙΕΣ!', '#ffffff', '#3b0a24', 1.5); ctx.drawImage(s, Math.round(vw / 2 - s.width / 2), vh - 40); ctx.globalAlpha = 1;
     }
+  };
+
+  // ---------------------------- Συνέχεια στην Αθήνα (ίδιο ημιεπίπεδο 2.3) --
+  G.enterAthens = function () {
+    const keep = { lives: this.lives, bank: this.lifeBank, got: this.heartsGot };
+    const prev = (this.prevTotal || 0) + this.world.hearts0.length + (this.def.fallHearts || 0);
+    const def = Levels[this.def.next];
+    this.fall = null;
+    this.def = def;
+    this.world = new World(def, { found: this.save.found, senseiSolved: false });
+    this.prerenderTerrain();
+    this.bd = Backdrop.build(def.theme, this.viewW, this.viewH);
+    this.entering = true; this.restart(true); this.entering = false;
+    this.cats = def.cats ? new Cats(this.world, def.cats) : null;
+    this.lives = keep.lives; this.lifeBank = keep.bank; this.heartsGot = keep.got; this.prevTotal = prev;
+    this.athensBase = { got: keep.got };
+    GameAudio.playMusic(def.music);
   };
 
   // Πλήρης οθόνη για τη μεταγραφή και την πτώση (χωρίς τον κόσμο του επιπέδου)

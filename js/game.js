@@ -79,6 +79,9 @@
       w.reset();
       this.initSensei();
       this.swords = new Swords(this.def.swords, null, this.def.projectile, this.def.balls, this.def.gulls); this.swords.reset(0);
+      this.swords.solid = (x, y) => this.world.solid(Math.floor(x / CFG.TILE), Math.floor(y / CFG.TILE));
+      this.swords.onPuff = (x, y) => { if (Math.abs(x - this.camX - this.viewW / 2) < this.viewW) this.burst(x, y, 6, ['#d8d0c0', '#a89c88', '#ffffff']); };
+      this.abd = null;
       this.lives = CFG.LIVES; this.lifeBank = 0;
       this.heartsGot = 0;
       this.p = w.newPlayer();
@@ -216,6 +219,7 @@
         case 'prompt': this.stepPrompt(dt); break;
         case 'note': this.stepNote(dt); break;
         case 'intro': this.stepIntro(dt); break;
+        case 'abduct': this.stepAbduct(dt); break;
         case 'xfade': this.stepXfade(dt); break;
       }
     }
@@ -255,6 +259,7 @@
       }
       if (this.def.portal) this.updatePortalArm();
       if (this.cats) this.cats.update(dt, p);
+      if (this.def.ufo && !this.abd && p.onGround && p.x + p.w / 2 >= this.def.ufo.c * CFG.TILE && this.startAbduct) { this.startAbduct(); return; }
       if (this.world.water) this.updateSea(dt);
       // ιπτάμενα katana
       if (this.state === 'play' && this.swords && this.swords.update(dt, p, this.camX, this.viewW, n => GameAudio.sfx(n), this.invuln <= 0 && !this.god)) this.hurt('sword');
@@ -462,7 +467,8 @@
       if (this.swords) { this.swords.draw(ctx, camX, yOff); this.swords.drawBalls(ctx, camX, yOff, this.time); this.swords.drawGulls(ctx, camX, yOff, this.time); }
       // παίκτρια
       if (this.ev.phase === 'fling') this.ev.drawFlingStar(ctx, camX, yOff);
-      else this.drawPlayer(ctx, camX);
+      else if (!(this.abd && this.abd.hide)) this.drawPlayer(ctx, camX);
+      if (this.abd) this.drawAbduct(ctx, camX);
       // σωματίδια / κείμενα
       for (const q of this.particles) {
         const a = 1 - q.t / q.life;

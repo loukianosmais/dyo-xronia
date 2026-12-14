@@ -89,6 +89,8 @@
           if (s.t >= WARN) { s.st = 'fly'; s.x = camX + vw + 24; if (sfx) sfx('whoosh'); }
         } else if (s.st === 'fly') {
           s.x -= SPEED * dt;
+          // σταματά αν βρει τοίχο/έδαφος (δεν περνά ποτέ μέσα από το έδαφος)
+          if (this.solid && this.solid(s.x + 3, s.y)) { s.st = 'done'; if (this.onPuff) this.onPuff(s.x + 3, s.y); continue; }
           const pd = this.pad;
           if (canHit !== false && s.x + 2 - pd < p.x + p.w && s.x + LEN - 4 + pd > p.x && s.y - HH - pd < p.y + p.h && s.y + HH + pd > p.y) {
             s.st = 'done'; hit = true;

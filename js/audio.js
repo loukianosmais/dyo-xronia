@@ -119,6 +119,12 @@
       tone({ type: 'sine', f0: 1320, dur: 0.32, gain: 0.12, t: t + 0.12 });
       tone({ type: 'sine', f0: 2640, dur: 0.2, gain: 0.04, t: t + 0.12 });
     },
+    ufo() {             // απόκοσμο «ουουου» του UFO
+      const t0 = A.ctx.currentTime;
+      for (let k = 0; k < 22; k++) tone({ type: 'sine', f0: 380 + (k % 2) * 240 + k * 9, f1: 380 + ((k + 1) % 2) * 240 + k * 9, dur: 0.15, gain: 0.07, attack: 0.03, release: 0.05, t: t0 + k * 0.14 });
+      tone({ type: 'sawtooth', f0: 70, f1: 55, dur: 3.2, gain: 0.05, attack: 0.4, lp: 400, t: t0 });
+    },
+    beam() { tone({ type: 'sine', f0: 200, f1: 1400, dur: 1.6, gain: 0.08, attack: 0.1, t: A.ctx.currentTime }); },
     splash() {
       noise({ freq: 900, dur: 0.35, gain: 0.12 });
       noise({ freq: 2600, ftype: 'highpass', dur: 0.18, gain: 0.05 });

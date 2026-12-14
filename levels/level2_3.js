@@ -23,10 +23,9 @@ Levels['2.3'] = {
   specials: ['vcall_2_3'],
   sensei: { aside: [1.5, 0], key: 'pappous', sprite: 'pappous', cfg: 'PAPPOUS' },
   projectile: 'cannon',
-  // μπάλες κανονιού από τη Φορτέτσα (λωρίδες: χαμηλά = πήδα, μέση = πήδα/σκύψε, ψηλά = μείνε όρθια)
-  swords: [{ c: 99, jit: 1, lanes: [4.62, 4.18, 3.5] }, { c: 106, jit: 1, lanes: [3.62, 3.18, 2.5] }, { c: 116, jit: 1, lanes: [3.62, 3.18, 2.5] }, { c: 124, jit: 1, lanes: [2.62, 2.18, 1.5] }, { c: 133, jit: 1, lanes: [2.62, 2.18, 1.5] }, { c: 139, jit: 1, lanes: [2.62, 2.18, 1.5] }],
-  // γλάροι που βουτάνε (gy = γραμμή εδάφους στο σημείο)
-  gulls: [{ c: 11, gy: 7, jit: 1 }, { c: 29, gy: 7, jit: 1 }, { c: 40, gy: 7, jit: 1 }, { c: 49, gy: 7, jit: 1 }, { c: 102, gy: 5, jit: 1 }, { c: 120, gy: 4, jit: 1 }, { c: 136, gy: 3, jit: 1 }],
+  // μπάλες κανονιού και γλάροι (kind: 'gull'), όλα οριζόντια από δεξιά.
+  // Λωρίδες: χαμηλά = πήδα, μέση = πήδα/σκύψε, ψηλά = μείνε όρθια
+  swords: [{ c: 11, jit: 1, kind: 'gull', lanes: [6.62, 6.18, 5.5] }, { c: 29, jit: 1, kind: 'gull', lanes: [6.62, 6.18, 5.5] }, { c: 40, jit: 1, kind: 'gull', lanes: [6.62, 6.18, 5.5] }, { c: 49, jit: 1, kind: 'gull', lanes: [6.62, 6.18, 5.5] }, { c: 99, jit: 1, lanes: [4.62, 4.18, 3.5] }, { c: 102, jit: 1, kind: 'gull', lanes: [4.62, 4.18, 3.5] }, { c: 106, jit: 1, lanes: [3.62, 3.18, 2.5] }, { c: 116, jit: 1, lanes: [3.62, 3.18, 2.5] }, { c: 120, jit: 1, kind: 'gull', lanes: [3.62, 3.18, 2.5] }, { c: 124, jit: 1, lanes: [2.62, 2.18, 1.5] }, { c: 133, jit: 1, lanes: [2.62, 2.18, 1.5] }, { c: 136, jit: 1, kind: 'gull', lanes: [2.62, 2.18, 1.5] }, { c: 139, jit: 1, lanes: [2.62, 2.18, 1.5] }],
   zones: [{ c0: 0, c1: 22, style: 'harbour' }, { c0: 23, c1: 79, style: 'old' }, { c0: 80, c1: 149, style: 'fort' }],
   cats: [{ c: 13, kind: 0 }, { c: 18, kind: 2, mode: 'sleep' }, { c: 39, kind: 1 }, { c: 60, kind: 0 }],
   chunks: [

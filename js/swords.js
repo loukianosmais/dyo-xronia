@@ -32,7 +32,7 @@
     constructor(list, rand, kind, balls, gulls) {
       this.K = KINDS[kind] || KINDS.katana;
       this.rand = rand || Math.random;
-      this.list = (list || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, lanes: o.lanes || (o.y !== undefined ? [o.y] : Object.keys(this.K.lanes)), c: o.c, y: 0, st: 'idle', t: 0, x: 0, w: false }));
+      this.list = (list || []).map(o => ({ gull: o.kind === 'gull', c0: o.c, jit: o.jit === undefined ? 1 : o.jit, lanes: o.lanes || (o.y !== undefined ? [o.y] : Object.keys(this.K.lanes)), c: o.c, y: 0, st: 'idle', t: 0, x: 0, w: false }));
       this.balls = (balls || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, c: o.c, st: 'idle', t: 0, x: 0, ph: 0, w: false }));
       // gulls: [{c, gy (γραμμή εδάφους εκεί), jit}]
       this.gulls = (gulls || []).map(o => ({ c0: o.c, jit: o.jit === undefined ? 1 : o.jit, gy: o.gy || 7, c: o.c, st: 'idle', t: 0, tx: 0, w: false }));
@@ -71,9 +71,10 @@
     // Επιστρέφει true αν χτύπησε την παίκτρια
     update(dt, p, camX, vw, sfx, canHit) {
       let hit = false;
-      const LEN = this.K.len, HH = this.K.hh, SPEED = this.K.speed;
       const px = p.x + p.w / 2;
       for (const s of this.list) {
+        // γλάρος (2.3): πετά ΟΡΙΖΟΝΤΙΑ όπως τα υπόλοιπα, με δικό του μέγεθος/ταχύτητα
+        const LEN = s.gull ? 30 : this.K.len, HH = s.gull ? 6 : this.K.hh, SPEED = s.gull ? 320 : this.K.speed;
         if (s.st === 'idle') {
           if (px >= s.c * T) {
             s.st = 'warn'; s.t = 0; if (sfx) sfx('blip');
@@ -152,6 +153,7 @@
       for (const s of this.list) {
         if (s.st !== 'fly') continue;
         const x = Math.round(s.x - camX), y = Math.round(s.y + yOff);
+        if (s.gull) { ctx.drawImage(Sprites.gullFrames[Math.floor(s.x / 22) % 2 ? 1 : 0], x - 2, y - 10); continue; }
         if (this.K.bubbles) {                 // φυσαλίδες πίσω από τον καρχαρία
           for (let i = 0; i < 6; i++) { const bx = x + LEN + 4 + i * 11, by = y - 4 + ((i * 7 + Math.floor(s.x / 9)) % 9); ctx.fillStyle = i % 2 ? 'rgba(220,245,255,0.75)' : 'rgba(180,225,250,0.55)'; ctx.fillRect(bx, by, 2 + (i % 2), 2 + (i % 2)); }
           ctx.drawImage(spr.c, x, y - spr.ay); continue;

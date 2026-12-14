@@ -64,6 +64,8 @@
       this.start = { c: 2, r: CFG.GROUND_ROW - 1 };
       this.hearts0 = []; this.specials0 = []; this.spikes = []; this.checkpoints0 = [];
       const DSET = def.decorSet === 'cyc' ? DECOR_CYC : def.decorSet === 'crete' ? DECOR_CRETE : null;
+      // B, m, G, W είναι στερεά ΜΟΝΟ στα 2.2/2.3 (στα παλιά επίπεδα είναι διακοσμητικά: μπαμπού, κορμοί, υδρόγειος, γλάστρα...)
+      this.xsolid = !!DSET;
       this.exit = null; this.decor = [];
       this.desks = [];    // 'D': θρανία (στερεά, πατάς πάνω τους)
       this.panels = [];   // 'M': κρεμαστός τοίχος (στερεός)
@@ -140,14 +142,15 @@
       const s = this.sensei0;
       if (s && !this.senseiOpen && tx === s.c && ty >= s.r - 4 && ty <= s.r) return true;
       const ch = this.grid[ty][tx];
-      return ch === '#' || ch === 'M' || ch === 'D' || ch === 'B' || ch === 'm' || ch === 'G' || ch === 'W';
+      return ch === '#' || ch === 'M' || ch === 'D' || (this.xsolid && (ch === 'B' || ch === 'm' || ch === 'G' || ch === 'W'));
     }
     // Για ζωγραφική: κάτω από το χάρτη συνεχίζεται το χώμα
     renderSolid(tx, ty) {
       if (tx < 0 || tx >= this.W) return true;
       if (ty < 0) return this.def.terrain === 'void' && this.grid[0][tx] === '#';
-      if (ty >= this.H) { const g = this.grid[this.H - 1][tx]; return g === '#' || g === 'B' || g === 'W'; }
-      const g = this.grid[ty][tx]; return g === '#' || g === 'B' || g === 'm' || g === 'G' || g === 'W';
+      const X = this.xsolid;
+      if (ty >= this.H) { const g = this.grid[this.H - 1][tx]; return g === '#' || (X && (g === 'B' || g === 'W')); }
+      const g = this.grid[ty][tx]; return g === '#' || (X && (g === 'B' || g === 'm' || g === 'G' || g === 'W'));
     }
     surfaceRow(c) {
       for (let r = 0; r < this.H; r++) if (this.grid[r][c] === '#') return r;

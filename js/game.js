@@ -79,7 +79,6 @@
       w.reset();
       this.initSensei();
       this.swords = new Swords(this.def.swords, null, this.def.projectile, this.def.balls, this.def.gulls); this.swords.reset(0);
-      this.swords.solid = (x, y) => this.world.solid(Math.floor(x / CFG.TILE), Math.floor(y / CFG.TILE));
       this.swords.onPuff = (x, y) => { if (Math.abs(x - this.camX - this.viewW / 2) < this.viewW) this.burst(x, y, 6, ['#d8d0c0', '#a89c88', '#ffffff']); };
       this.abd = null;
       this.lives = CFG.LIVES; this.lifeBank = 0;

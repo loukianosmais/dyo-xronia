@@ -22,7 +22,7 @@ Levels['2.3a'] = {
   hudSpecials: ['vcall_2_3', 'gift_2_3'],
   decorSeeds: {32: 1, 42: 2, 56: 3, 68: 4, 99: 5, 122: 2},
   // περιστέρια (μέση/ψηλά) και μηχανάκια ντελίβερι (χαμηλά: πήδα!), όλα οριζόντια
-  swords: [{ c: 36, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 47, jit: 1, kind: 'scooter', lanes: [6.58] }, { c: 61, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 78, jit: 1, kind: 'scooter', lanes: [6.58] }, { c: 99, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 112, jit: 1, kind: 'scooter', lanes: [6.58] }, { c: 124, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 129, jit: 1, kind: 'scooter', lanes: [6.58] }],
+  swords: [{ c: 36, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 47, jit: 1, kind: 'scooter', lanes: [6.4] }, { c: 61, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 78, jit: 1, kind: 'scooter', lanes: [6.4] }, { c: 99, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 112, jit: 1, kind: 'scooter', lanes: [6.4] }, { c: 124, jit: 1, kind: 'pigeon', lanes: [6.18, 5.5] }, { c: 129, jit: 1, kind: 'scooter', lanes: [6.4] }],
   zones: [{ c0: 0, c1: 27, style: 'marble' }, { c0: 28, c1: 73, style: 'old' }, { c0: 74, c1: 139, style: 'street' }],
   cats: [{ c: 33, kind: 1 }, { c: 60, kind: 0, mode: 'sleep' }, { c: 85, kind: 2 }, { c: 120, kind: 0 }],
   chunks: [

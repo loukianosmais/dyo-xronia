@@ -27,7 +27,7 @@
   const SUB = {
     gull: { len: 30, hh: 6, speed: 320, draw: (ctx, x, y, s) => ctx.drawImage(Sprites.gullFrames[Math.floor(s.x / 22) % 2 ? 1 : 0], x - 2, y - 10) },
     pigeon: { len: 24, hh: 6, speed: 290, draw: (ctx, x, y, s) => ctx.drawImage(Sprites.pigeonFrames[Math.floor(s.x / 18) % 2 ? 1 : 0], x - 2, y - 9) },
-    scooter: { len: 46, hh: 12, speed: 360, draw: (ctx, x, y, s) => {
+    scooter: { len: 46, hh: 20, speed: 360, draw: (ctx, x, y, s) => {
       const im = Sprites.scooterSpr; ctx.drawImage(im, x - 4, y - im.height + 14);
       ctx.fillStyle = 'rgba(200,200,200,0.5)'; for (let i = 0; i < 3; i++) ctx.fillRect(x + 50 + i * 9 + ((Math.floor(s.x / 7) + i) % 3), y + 6 - i, 4 - i, 3 - (i > 1 ? 1 : 0));
     } }

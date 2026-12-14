@@ -144,7 +144,82 @@
     return { c: p.commit(), ax: 15, ay: 15 };
   };
 
+  // ------------------------------------------- Ο Λουκιανός (για το φινάλε) ---
+  // Κοντά σγουρά καστανά μαλλιά, πυκνά φρύδια, μεγάλο χαμόγελο, ελαφρύ μούσι,
+  // μαύρο πουλόβερ με λευκό γιακά από μέσα, σκούρο τζιν. Λίγο ψηλότερος από την Αγγελική.
+  const LH = R(['#1e120c', '#2e1c12', '#45291a', '#5e3a24']), LK = R(['#b97f5c', '#d9a27c', '#efc29e']);
+  const LT = R(['#0c0c12', '#16161e', '#22222c']), LJ = R(['#1c2638', '#26344c', '#34466a']);
+  function louFrame(o) {
+    const w = 32, h = 36, p = new Pix(w, h), by = o.by || 0, dir = o.dir || 1, oy = 4;
+    // πόδια
+    for (const [lx, dx, dy] of [[12.5, (o.lLeg || [0, 0])[0], (o.lLeg || [0, 0])[1]], [18.5, (o.rLeg || [0, 0])[0], (o.rLeg || [0, 0])[1]]]) {
+      const x0 = Math.round(lx + dx);
+      for (let y = 26 + oy + by; y <= 29 + oy + dy; y++) { p.set(x0 - 1, y, LJ[2]); p.set(x0, y, LJ[1]); p.set(x0 + 1, y, LJ[0]); }
+      p.rect(x0 - 1, 30 + oy + dy, 4, 2, c32('#141418')); p.rect(x0 - 1, 30 + oy + dy, 4, 1, c32('#3a3a44'));
+    }
+    // χέρια
+    const arm = (sx, sy, hx, hy) => { p.line(sx, sy, hx, hy, LT[1]); p.line(sx + (sx < 16 ? -1 : 1), sy, hx + (sx < 16 ? -1 : 1), hy, LT[0]); p.set(hx, hy + 1, LK[1]); p.set(hx + (sx < 16 ? -1 : 1), hy + 1, LK[0]); };
+    const lh = o.lHand || [9, 26], rh = o.rHand || [23, 26];
+    arm(10, 20 + oy + by, lh[0], lh[1] + oy - 1); arm(22, 20 + oy + by, rh[0], rh[1] + oy - 1);
+    // μαύρο πουλόβερ (φαρδύτεροι ώμοι) + ζώνη τζιν
+    const hw = [5, 6, 6, 6, 6, 6, 5];
+    for (let i = 0; i < hw.length; i++) { const y = 19 + oy + i + by; for (let x = 16 - hw[i]; x < 16 + hw[i]; x++) { const f = (x - (16 - hw[i])) / (hw[i] * 2 - 1); p.set(x, y, f < 0.22 ? LT[2] : f > 0.78 ? LT[0] : LT[1]); } }
+    for (let x = 11; x <= 21; x++) p.set(x, 21 + oy + by, LT[2]);                              // πλέξη στη λαιμόκοψη
+    for (let x = 12; x <= 20; x++) { p.set(x, 26 + oy + by, LJ[1]); p.set(x, 27 + oy + by, LJ[0]); }
+    // λευκός γιακάς και λαιμός
+    p.rect(13, 17 + oy + by, 6, 3, c32('#f2f2f4')); p.rect(14, 17 + oy + by, 4, 2, LK[0]);
+    // αυτιά, πρόσωπο
+    p.rect(9, 11 + oy + by, 2, 4, LK[0]); p.rect(21, 11 + oy + by, 2, 4, LK[0]);
+    p.ellipse(16, 11.4 + oy + by, 6.2, 6.4, 0, (x, y, u, v) => (u > 0.55) ? LK[0] : (v > 0.62) ? LK[0] : (u < -0.3 && v < 0.2) ? LK[2] : LK[1]);
+    // ελαφρύ μούσι στο σαγόνι
+    for (const [x, y] of [[12, 15], [13, 16], [19, 16], [20, 15], [15, 17], [17, 17], [11, 13], [21, 13]]) p.set(x, y + oy + by, c32('#9a6a50'));
+    // σγουρά κοντά μαλλιά: όγκος στην κορυφή, κοντά στα πλάγια
+    const curls = [[16, 5.6, 6], [11.2, 7, 3.2], [20.8, 7, 3.2], [13.4, 4.6, 3], [18.8, 4.4, 3], [9.8, 9, 1.8], [22.2, 9, 1.8]];
+    for (const [cx, cy, r] of curls) p.ellipse(cx, cy + oy + by, r, r * 0.72, 0, (x, y, u, v) => (u < -0.3 && v < -0.3) ? LH[3] : v > 0.4 ? LH[0] : LH[1]);
+    for (let i = 0; i < 14; i++) { const x = 11 + ((i * 5) % 11), y = 2 + oy + by + ((i * 3) % 5); p.set(x, y, i % 2 ? LH[3] : LH[2]); }
+    p.rect(10, 8 + oy + by, 12, 1, LH[1]); p.set(10, 9 + oy + by, LH[1]); p.set(21, 9 + oy + by, LH[1]);
+    // φρύδια (πυκνά), μάτια
+    const ex = dir > 0 ? 1 : 0, ey = 11 + oy + by;
+    if (o.mood === 'angry') { p.line(11, ey - 3, 14, ey - 2, LH[0]); p.line(21, ey - 3, 18, ey - 2, LH[0]); }
+    else { p.rect(11, ey - 3, 4, 1, LH[0]); p.rect(18, ey - 3, 4, 1, LH[0]); p.set(11, ey - 2, LH[1]); p.set(21, ey - 2, LH[1]); }
+    if (o.mood === 'happy') { p.line(12, ey, 13, ey - 1, c32('#1a0e0a')); p.line(13, ey - 1, 14, ey, c32('#1a0e0a')); p.line(18, ey, 19, ey - 1, c32('#1a0e0a')); p.line(19, ey - 1, 20, ey, c32('#1a0e0a')); }
+    else { p.rect(12 + ex, ey - 1, 2, 2, c32('#1a0e0a')); p.rect(18 + ex, ey - 1, 2, 2, c32('#1a0e0a')); p.set(12 + ex, ey - 1, c32('#ffffff')); p.set(18 + ex, ey - 1, c32('#ffffff')); }
+    // μύτη + χαμόγελο με δόντια
+    p.set(16 + ex, ey + 1, LK[0]); p.set(16 + ex, ey + 2, LK[0]);
+    p.rect(13, ey + 3, 7, 1, c32('#5a3026')); p.rect(13, ey + 4, 7, 1, c32('#ffffff')); p.rect(14, ey + 5, 5, 1, c32('#5a3026'));
+    p.set(12, ey + 3, c32('#5a3026')); p.set(20, ey + 3, c32('#5a3026'));
+    p.set(11, ey + 1, c32('#e8a890')); p.set(21, ey + 1, c32('#e8a890'));
+    p.outline(c32('#1a0e12'));
+    return p.commit();
+  }
+  function louPortrait(mood, talk) {
+    const p = new Pix(32, 32);
+    p.rect(4, 27, 24, 5, LT[1]); p.rect(12, 25, 8, 3, c32('#f2f2f4')); p.rect(13, 24, 6, 2, LK[0]);
+    p.rect(3, 13, 3, 6, LK[0]); p.rect(26, 13, 3, 6, LK[0]);
+    p.ellipse(16, 15, 11, 11.5, 0, (x, y, u, v) => (u > 0.55) ? LK[0] : (v > 0.62) ? LK[0] : (u < -0.3 && v < 0.2) ? LK[2] : LK[1]);
+    for (const [x, y] of [[8, 20], [9, 22], [23, 22], [24, 20], [12, 24], [20, 24], [16, 25]]) p.set(x, y, c32('#9a6a50'));
+    const curls = [[16, 5.5, 10], [8, 8, 5], [24, 8, 5], [11, 4, 5], [21, 4, 5], [5, 12, 2.6], [27, 12, 2.6]];
+    for (const [cx, cy, r] of curls) p.ellipse(cx, cy, r, r * 0.7, 0, (x, y, u, v) => (u < -0.3 && v < -0.3) ? LH[3] : v > 0.4 ? LH[0] : LH[1]);
+    for (let i = 0; i < 20; i++) p.set(6 + ((i * 7) % 21), 1 + ((i * 3) % 8), i % 2 ? LH[3] : LH[2]);
+    if (mood === 'angry') { p.line(8, 10, 13, 12, LH[0]); p.line(24, 10, 19, 12, LH[0]); }
+    else { p.rect(8, 10, 6, 2, LH[0]); p.rect(18, 10, 6, 2, LH[0]); }
+    if (mood === 'smile') { p.line(9, 15, 11, 13, c32('#1a0e0a')); p.line(11, 13, 13, 15, c32('#1a0e0a')); p.line(19, 15, 21, 13, c32('#1a0e0a')); p.line(21, 13, 23, 15, c32('#1a0e0a')); }
+    else { p.rect(10, 13, 3, 3, c32('#1a0e0a')); p.rect(19, 13, 3, 3, c32('#1a0e0a')); p.set(10, 13, c32('#ffffff')); p.set(19, 13, c32('#ffffff')); }
+    p.rect(15, 16, 2, 3, LK[0]);
+    if (talk) { p.rect(11, 21, 10, 4, c32('#7a2a2a')); p.rect(12, 21, 8, 1, c32('#ffffff')); }
+    else { p.rect(11, 21, 10, 2, c32('#7a2a2a')); p.rect(12, 21, 8, 1, c32('#ffffff')); p.set(10, 20, c32('#7a2a2a')); p.set(21, 20, c32('#7a2a2a')); }
+    p.rect(7, 18, 2, 1, c32('#e89a8a')); p.rect(23, 18, 2, 1, c32('#e89a8a'));
+    p.outline(c32('#1a0e12'));
+    return p.commit();
+  }
+
   S.buildAthens = function () {
+    const fr = (o) => ({ R: louFrame(Object.assign({ dir: 1 }, o)), L: U.mirror(louFrame(Object.assign({}, o, { dir: -1 }))) });
+    S.lou = { idle0: fr({}), idle1: fr({ by: 1 }), happy: fr({ mood: 'happy' }), angry: fr({ mood: 'angry' }), wave: fr({ rHand: [26, 13] }), ax: 16, ay: 35 };
+    S.portraits.lou = {
+      neutral: louPortrait('idle', false), talk: louPortrait('idle', true), smile: louPortrait('smile', false), smileTalk: louPortrait('smile', true),
+      angry: louPortrait('angry', false), angryTalk: louPortrait('angry', true)
+    };
     S.pigeonFrames = [pigeon(0), pigeon(1)];
     S.scooterSpr = S.scooter();
   };

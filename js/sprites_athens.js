@@ -213,6 +213,14 @@
     return p.commit();
   }
 
+  S.bench = function () {
+    const w = 64, h = 30, p = new Pix(w, h), Wd = R(['#4a2c18', '#6e4627', '#9a6a3a', '#c79a5c']);
+    for (const y of [4, 9, 16]) { p.rect(4, y, 56, 4, Wd[2]); p.rect(4, y, 56, 1, Wd[3]); }
+    for (const x of [8, 54]) { p.rect(x, 2, 3, 28, IRON); p.rect(x - 2, 27, 7, 3, IRON); }
+    p.rect(6, 20, 52, 2, IRON);
+    p.outline(c32('#0a0a10'));
+    return { c: p.commit(), ax: 32, ay: h - 1 };
+  };
   S.buildAthens = function () {
     const fr = (o) => ({ R: louFrame(Object.assign({ dir: 1 }, o)), L: U.mirror(louFrame(Object.assign({}, o, { dir: -1 }))) });
     S.lou = { idle0: fr({}), idle1: fr({ by: 1 }), happy: fr({ mood: 'happy' }), angry: fr({ mood: 'angry' }), wave: fr({ rHand: [26, 13] }), ax: 16, ay: 35 };
@@ -223,7 +231,7 @@
     S.pigeonFrames = [pigeon(0), pigeon(1)];
     S.scooterSpr = S.scooter();
   };
-  const DECOR = { parthenonBig: () => S.parthenonBig(), ruin: (s) => S.ruinColumn(s), neoclassical: (s) => S.neoclassical(s), kiosk: () => S.kiosk(), lamp: () => S.streetLamp() };
+  const DECOR = { parthenonBig: () => S.parthenonBig(), ruin: (s) => S.ruinColumn(s), neoclassical: (s) => S.neoclassical(s), kiosk: () => S.kiosk(), lamp: () => S.streetLamp(), bench: () => S.bench() };
   const prev = S.decorFactory;
   S.decorFactory = function (type, seed, opt) {
     const r = DECOR[type] ? DECOR[type](seed || 1, opt) : null;

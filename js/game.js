@@ -32,11 +32,11 @@
       this.ev = new SenseiEvent(this);
       this.sen = null; this.camSpeed = 0; this.bounces = 0; this.greetT = 0; this.greetArm = true;
       this.crossImg = null; this.crossT = 0;
-      window.addEventListener('keydown', e => { if (this.ev.active) this.ev.key(e); else if (this.state === 'prompt' && this.promptKey) this.promptKey(e); else if (this.state === 'note') this.noteKey(e); });
+      window.addEventListener('keydown', e => { if (this.ev.active) this.ev.key(e); else if (this.state === 'prompt' && this.promptKey) this.promptKey(e); else if (this.state === 'note') this.noteKey(e); else if (this.state === 'gift' && this.giftKey) this.giftKey(e); });
       this.room = false; this.mainSnap = null; this.pr = null; this.portalArmed = true; this.xf = null;
     }
     // Πάτημα/άγγιγμα πάνω στον καμβά (συντεταγμένες λογικών pixels)
-    pointer(x, y) { if (this.ev.active) this.ev.pointer(x, y); else if (this.state === 'prompt' && this.promptPointer) this.promptPointer(x, y); else if (this.state === 'note') this.closeNote(); }
+    pointer(x, y) { if (this.ev.active) this.ev.pointer(x, y); else if (this.state === 'prompt' && this.promptPointer) this.promptPointer(x, y); else if (this.state === 'note') this.closeNote(); else if (this.state === 'gift' && this.giftPointer) this.giftPointer(x, y, 'down'); }
 
     // ----------------------------------------------------------- Οθόνη -----
     setView(w, h) {
@@ -83,7 +83,7 @@
       this.initSensei();
       this.swords = new Swords(this.def.swords, null, this.def.projectile, this.def.balls, this.def.gulls); this.swords.reset(0);
       this.swords.onPuff = (x, y) => { if (Math.abs(x - this.camX - this.viewW / 2) < this.viewW) this.burst(x, y, 6, ['#d8d0c0', '#a89c88', '#ffffff']); };
-      this.abd = null; this.tr = null; this.fall = null;
+      this.abd = null; this.tr = null; this.fall = null; this.gift = null;
       this.lives = CFG.LIVES; this.lifeBank = 0;
       this.heartsGot = athens ? this.athensBase.got : 0;
       this.p = w.newPlayer();
@@ -224,6 +224,7 @@
         case 'abduct': this.stepAbduct(dt); break;
         case 'transfer': this.stepTransfer(dt); break;
         case 'fall': this.stepFall(dt); break;
+        case 'gift': this.stepGift(dt); break;
         case 'xfade': this.stepXfade(dt); break;
       }
     }
@@ -381,6 +382,7 @@
       const ctx = this.ctx, w = this.world;
       if (!w) return;
       if ((this.state === 'transfer' || this.state === 'fall') && this.renderSky) return this.renderSky(ctx);
+      if (this.state === 'gift' && this.drawGift) { ctx.save(); this.drawGift(ctx); ctx.restore(); if (this.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${this.fade})`; ctx.fillRect(0, 0, this.viewW, this.viewH); } return; }
       const vw = this.viewW, vh = this.viewH, yOff = this.yOff;
       const night = this.def.theme === 'night';
       let camX = Math.round(this.camX);
@@ -582,7 +584,7 @@
       const face = this.world.senseiOpen ? (p.x + p.w / 2 < sn.x ? -1 : 1) : -1;
       const key = sn.mood === 'angry' ? 'angry' : sn.mood === 'happy' ? 'happy' : (Math.floor(this.time * 1.4) % 2 ? 'idle1' : 'idle0');
       const img = S[key][face < 0 ? 'L' : 'R'];
-      ctx.drawImage(img, Math.round(sn.x - S.ax - camX), Math.round(sn.y - 68 + yOff));
+      ctx.drawImage(img, Math.round(sn.x - S.ax - camX), Math.round(sn.y - (S.ay != null ? S.ay + 1 : 68) + yOff));
     }
 
     drawGreeting(ctx, camX) {

@@ -125,6 +125,11 @@
       tone({ type: 'sawtooth', f0: 70, f1: 55, dur: 3.2, gain: 0.05, attack: 0.4, lp: 400, t: t0 });
     },
     beam() { tone({ type: 'sine', f0: 200, f1: 1400, dur: 1.6, gain: 0.08, attack: 0.1, t: A.ctx.currentTime }); },
+    rattle() {          // κούνημα του δώρου: κροτάλισμα + πνιχτό «κλικ-κλικ» από μέσα
+      const t0 = A.ctx.currentTime;
+      for (let k = 0; k < 6; k++) noise({ freq: 900 + (k % 2) * 400, dur: 0.05, gain: 0.06, t: t0 + k * 0.1 });
+      for (const dt of [0.18, 0.3, 0.52]) { noise({ freq: 3200, ftype: 'highpass', dur: 0.015, gain: 0.05, t: t0 + dt }); tone({ type: 'square', f0: 1800, dur: 0.012, gain: 0.02, lp: 1200, t: t0 + dt + 0.03 }); }
+    },
     splash() {
       noise({ freq: 900, dur: 0.35, gain: 0.12 });
       noise({ freq: 2600, ftype: 'highpass', dur: 0.18, gain: 0.05 });

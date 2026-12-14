@@ -64,7 +64,10 @@
       this.reset();
       this.phase = 'zoomin'; this.zoomTarget = 1;
       if (this.TX.talk) {   // μορφή που απλώς μιλάει (χωρίς ερώτηση): στο τέλος ολοκληρώνεται το δωμάτιο
-        this.queue = this.TX.lines.map(t => ({ who: 's', text: t, pm: 'neutral', wm: 'idle' }));
+        // γραμμές: απλό κείμενο = μιλά ο χαρακτήρας · { a: '...' } = μιλά η Αγγελική · { s: '...', pm, wm, hearts }
+        this.queue = this.TX.lines.map(t => typeof t === 'string' ? { who: 's', text: t, pm: 'neutral', wm: 'idle' }
+          : t.a !== undefined ? { who: 'a', text: t.a, pm: 'smile', wm: t.wm || 'idle', hearts: t.hearts }
+          : { who: 's', text: t.s, pm: t.pm || 'neutral', wm: t.wm || 'idle', hearts: t.hearts });
         this.after = this.endTalk; this.sel = -1;
         GameAudio.sfx('staff');
         return;
@@ -88,6 +91,7 @@
       if (!pg) { const f = this.after; this.after = null; this.page = null; if (f) f.call(this); return; }
       this.page = { ...pg, shown: 0 };
       this.g.sen.mood = pg.wm || 'idle';
+      if (pg.hearts && this.g.heartsBurst) this.g.heartsBurst();
       this.phase = pg.ask ? 'ask' : 'say';
     }
 
@@ -209,7 +213,7 @@
       g.state = 'play'; g.inputLock = 0.35; g.pendingJump = false; g.camSpeed = 0;
       g.sen.mood = 'idle';
       if (window.Input) Input.clear();
-      if (this.finishRoom) { this.finishRoom = false; g.completeRoom(); return; }
+      if (this.finishRoom) { this.finishRoom = false; if (this.TX.onEnd === 'gift') g.startGift(); else g.completeRoom(); return; }
       GameAudio.playMusic(g.def.music);
       if (bounce) { g.bounces = 2; if (g.swords) { g.swords.clear(); g.swords.reset(this.TX.toCheckpoint ? g.p.x + g.p.w / 2 : 0); } }
     }

@@ -332,6 +332,11 @@
       const r = cv.getBoundingClientRect();
       game.pointer((e.clientX - r.left) * game.viewW / r.width, (e.clientY - r.top) * game.viewH / r.height);
     });
+    // σύρσιμο (οθόνη του δώρου: γύρισμα του κουτιού)
+    const gp = (e, type) => { if (game.state !== 'gift' || !game.giftPointer) return; const r = cv.getBoundingClientRect(); game.giftPointer((e.clientX - r.left) * game.viewW / r.width, (e.clientY - r.top) * game.viewH / r.height, type); e.preventDefault(); };
+    cv.addEventListener('pointermove', e => gp(e, 'move'));
+    window.addEventListener('pointerup', e => gp(e, 'up'));
+    window.addEventListener('pointercancel', e => gp(e, 'up'));
     game.loadHalf(Save.data.half, Save.data);
     if (params.get('tp')) game.teleportToCol(parseInt(params.get('tp'), 10) || 0);
     Boot.ready = true;

@@ -225,6 +225,9 @@
     const def = Levels[this.def.next];
     this.fall = null;
     this.def = def;
+    this.sk = (def.sensei && def.sensei.key) || 'sensei';
+    if (!this.save[this.sk]) this.save[this.sk] = { solved: false, wrong: [] };
+    this.save[this.sk].solved = false;
     this.world = new World(def, { found: this.save.found, senseiSolved: false });
     this.prerenderTerrain();
     this.bd = Backdrop.build(def.theme, this.viewW, this.viewH);

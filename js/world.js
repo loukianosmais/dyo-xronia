@@ -32,7 +32,7 @@
   // Q φοίνικας, c κανόνι, g πύλη Φορτέτσας, J τζαμί, t καφενείο, e γλάστρες, a μπουκαμβίλια. W = τείχος (στερεό)
   // Αθήνα (def.decorSet === 'athens'): J Παρθενώνας, Y αρχαία κολόνα, n νεοκλασικό, k περίπτερο, L φανοστάτης,
   // t καφενείο, O ελιά, a μπουκαμβίλια, e γλάστρες
-  const DECOR_ATHENS = { J: 'parthenonBig', Y: 'ruin', n: 'neoclassical', k: 'kiosk', L: 'lamp', t: 'cafe', O: 'olive', a: 'bougainvillea', e: 'pots' };
+  const DECOR_ATHENS = { J: 'parthenonBig', Y: 'ruin', n: 'neoclassical', k: 'kiosk', L: 'lamp', t: 'cafe', O: 'olive', a: 'bougainvillea', e: 'pots', b: 'bench' };
   const DECOR_CRETE = { l: 'lighthouse', b: 'fishboat', h: 'sachnisi', A: 'archway', F: 'fountain', N: 'minaret', Q: 'palm', c: 'cannon', g: 'fortgate', J: 'mosque', t: 'cafe', e: 'pots', a: 'bougainvillea', k: 'kaiki' };
   // Σχολική τάξη (def.decorSet === 'school')
   const DECOR_SCHOOL = { T: 'bookshelf', J: 'globe', W: 'plant', Z: 'bin', V: 'chair', U: 'locker', I: 'skeleton', X: 'schooldoor' };
